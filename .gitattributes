@@ -1,0 +1,4 @@
+LICENSE text eol=lf
+*.png binary
+*.jpg binary
+*.cmd text eol=crlf

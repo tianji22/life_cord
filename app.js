@@ -378,7 +378,18 @@ function settings() {
     <p>${state.cards.length} 张卡片 · ${state.records.length} 篇回忆 · ${state.records.reduce((n,r)=>n+r.photos.length,0)} 张照片</p>
     <p class="hint">内容只保存在当前浏览器中。清理网站数据或更换设备前，请先导出包含照片的备份，妥善保管。</p>
     <div class="actions">${btn('export','导出备份','green','download')}
-    <label class="btn outline fileLabel">${icon('upload')}恢复备份<input id="import" type="file" accept=".json,application/json"></label></div>`);
+    <label class="btn outline fileLabel">${icon('upload')}恢复备份<input id="import" type="file" accept=".json,application/json"></label></div>
+    <button class="aboutLink" data-do="about"><img src="assets/sun.svg" alt="" width="27">关于拾日 <span>v1.0.0</span>${icon('arrow',16)}</button>`);
+}
+function about() {
+  dialog('关于拾日',`
+    <div class="aboutBanner"><img src="assets/sun.svg" width="50" alt=""><h3>拾日 · Shiri</h3><small>v1.0.0</small></div>
+    <p>让工作日的自己，给休息日的自己准备一些惊喜。</p>
+    <p class="hint">创意、交互机制与需求由 tianji22 提出。首个软件版本完成于 2026 年 12 月 12 日。代码、命名、Logo、插画、视觉设计及动画均有生成式 AI 参与。</p>
+    <p class="hint">软件代码适用 <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial License 1.0.0</a>。文档和视觉素材的非商业授权见随附的 COPYRIGHT.md。</p>
+    <p class="hint">Required Notice: Copyright (c) 2026 tianji22</p>
+    <p class="quote">当你知道自己想做什么的时候，就关掉拾日，去生活吧。</p>
+    ${btn('settings','返回设置','outline')}`,'about');
 }
 function confirmDialog(title,body,action,key,label) {
   dialog(title,`<p>${body}</p><div class="actions">${btn('close','取消','outline')}${btn(action,label,'red','',key)}</div>`);
@@ -391,6 +402,7 @@ async function act(action,id) {
   switch (action) {
     case 'close': return closeDialog();
     case 'settings': return settings();
+    case 'about': return about();
     case 'appearance': return appearance();
     case 'refreshImages': return refreshPickers(true);
     case 'new': return cardForm();

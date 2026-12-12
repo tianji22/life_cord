@@ -9,6 +9,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("拾日")]
 [assembly: AssemblyProduct("拾日")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 tianji22")]
 [assembly: AssemblyDescription("拾日 · 本地生活图鉴")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]

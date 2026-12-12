@@ -9,7 +9,7 @@ const csc = path.join(process.env.SystemRoot, 'Microsoft.NET', 'Framework', 'v4.
 const resources = ['index.html','style.css','life.js','app.js','assets/sun.svg','assets/card.svg',
   'assets/line.svg','assets/coast.png','assets/ideas.png','assets/ideas-2.png'];
 const name = '拾日';
-const out = path.join('dist',name);
+const out = path.join('dist','v1.0.0',name);
 const zip = 'dist/拾日-1.0.0-Windows.zip';
 const tool = path.resolve('portable/.build/Package.exe');
 const icon = 'portable/.build/Shiri.ico';
@@ -30,7 +30,12 @@ for(const item of manifest.slice(1)){
   const text=fs.readFileSync(item==='使用说明.txt'?'portable/'+item:item,'utf8');
   fs.writeFileSync(file,'\ufeff'+text.replace(/^\ufeff/,'').replace(/\r?\n/g,'\r\n'));
 }
+for (const item of ['LICENSE','COPYRIGHT.md','THIRD_PARTY_NOTICES.md']) {
+  fs.copyFileSync(item,path.join(out,item));
+  manifest.push(item);
+}
 // Only distribute known files, even if someone has used the unpacked copy already.
 run(tool,['archive',zip,out,...manifest]);
 const digest=crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex');
+fs.writeFileSync(zip+'.sha256',digest+'  '+path.basename(zip)+'\n');
 console.log(zip,fs.statSync(zip).size,'bytes\nSHA256:',digest);

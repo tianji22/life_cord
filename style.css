@@ -288,6 +288,14 @@ form .fileLabel{justify-content:center;padding:14px 0;border:1px dashed #a9beac;
 .appearanceLink img{width:23%;height:56px;object-fit:cover;object-position:right;border-radius:9px}
 .appearanceLink span{flex:1}
 .appearanceLink small{display:block;color:#536857;font-size:13px}
+.aboutLink,.aboutBanner{display:flex;align-items:center;gap:9px}
+.aboutLink{width:100%;margin-top:22px;border-top:1px solid var(--border);padding-top:16px;color:var(--pine);font-weight:600;font-size:14px}
+.aboutLink span,.aboutBanner small{color:var(--muted);font-size:13px;font-weight:400}
+.aboutLink span{margin-left:auto}
+.aboutLink:hover,.about a:hover{color:var(--orange)}
+.aboutBanner{background:linear-gradient(90deg,#fff7e5 12%,#fff7e5bf 50%,transparent 90%),url('assets/coast.png') right center/cover;padding:22px 12px;border-radius:14px;flex-wrap:wrap}
+.about a{color:var(--pine);text-decoration:underline;text-underline-offset:3px}
+.about .btn{width:100%;margin-top:18px}
 .customize{width:min(560px,94vw)}
 .customize .hint,.customize .actions{margin:0}
 .picker{padding:10px 12px 12px;border:1px solid var(--border);border-radius:14px;background:#f9f9f1}
