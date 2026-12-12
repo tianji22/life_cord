@@ -38,7 +38,7 @@
 
 ### Windows 绿色版
 
-1. 从 [GitHub Releases](https://github.com/tianji22/life_cord/releases) 的版本附件中下载 `拾日-1.0.0-Windows.zip`。GitHub 自动生成的 Source code 压缩包只含源码。
+1. 从 [GitHub Releases](https://github.com/tianji22/life_cord/releases) 的版本附件中下载 [Shiri-1.0.0-Windows.zip](https://github.com/tianji22/life_cord/releases/download/v1.0.0/Shiri-1.0.0-Windows.zip)。GitHub 自动生成的 Source code 压缩包只含源码。
 2. 完整解压，双击「拾日.exe」。默认浏览器会打开 [拾日](http://127.0.0.1:8765/)。初次使用有八张可编辑的示例卡。
 3. 关闭网页后，程序留在系统托盘。双击小太阳重新打开，右键可打开图片文件夹或退出。
 

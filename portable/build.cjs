@@ -10,7 +10,7 @@ const resources = ['index.html','style.css','life.js','app.js','assets/sun.svg',
   'assets/line.svg','assets/coast.png','assets/ideas.png','assets/ideas-2.png'];
 const name = '拾日';
 const out = path.join('dist','v1.0.0',name);
-const zip = 'dist/拾日-1.0.0-Windows.zip';
+const zip = 'dist/Shiri-1.0.0-Windows.zip';
 const tool = path.resolve('portable/.build/Package.exe');
 const icon = 'portable/.build/Shiri.ico';
 const common = ['/nologo','/utf8output','/codepage:65001','/optimize+','/platform:anycpu','/r:System.Drawing.dll'];
