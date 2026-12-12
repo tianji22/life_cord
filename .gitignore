@@ -1,0 +1,8 @@
+.test-tools/node_modules/
+/portable/.build/
+/dist/
+*.log
+/卡片背景/*
+!/卡片背景/说明.txt
+/系统背景/*
+!/系统背景/说明.txt

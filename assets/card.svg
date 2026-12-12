@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 278" fill="#fff0be">
+<defs>
+  <path id="twinkle" d="M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11"/>
+  <g id="ornament">
+    <path d="M15 74V39Q39 39 39 15H82M185 74V39Q161 39 161 15H118" fill="none" stroke="#ffdf99" stroke-width="1.5"/>
+    <use href="#twinkle" transform="translate(23 23) scale(.82)"/>
+    <use href="#twinkle" transform="translate(177 23) scale(.82)"/>
+    <use href="#twinkle" transform="translate(100 16) scale(.76)"/>
+    <circle cx="88" cy="15" r="1.7"/><circle cx="112" cy="15" r="1.7"/>
+    <use href="#twinkle" transform="translate(46 62)"/>
+    <use href="#twinkle" transform="translate(155 72) scale(.74)"/>
+    <use href="#twinkle" transform="translate(122 40) scale(.45)"/>
+    <circle cx="66" cy="45" r="2"/><circle cx="146" cy="50" r="2"/>
+    <circle cx="33" cy="83" r="2.3"/><circle cx="168" cy="96" r="1.6"/>
+    <path d="M15 82V139M185 82V139" fill="none" stroke="#ffdf99" stroke-width="1.5"/>
+    <path d="M26 110Q42 64 100 54Q158 64 174 110" fill="none" stroke="#fae2a5" stroke-dasharray="1 5" stroke-linecap="round"/>
+  </g>
+  <g id="ray">
+    <path d="M-6-48Q-7-54-3-62Q0-68 0-76Q1-74 4-67Q10-53 6-48Z" fill="#ffba4f"/>
+    <path d="M0-51L-2-60L0-66L2-60Z" transform="rotate(11.25)"/>
+  </g>
+  <filter id="grain"><feTurbulence baseFrequency=".64" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<rect width="200" height="278" rx="14" fill="#fff8db"/>
+<rect x="5" y="5" width="190" height="268" rx="10" fill="#176251"/>
+<rect x="10" y="10" width="180" height="258" rx="7" fill="none" stroke="#ffde96"/>
+<use href="#ornament"/><use href="#ornament" transform="rotate(180 100 139)"/>
+<g transform="translate(100 139)">
+<use href="#ray" transform="rotate(0)"/>
+<use href="#ray" transform="rotate(22.5)"/>
+<use href="#ray" transform="rotate(45)"/>
+<use href="#ray" transform="rotate(67.5)"/>
+<use href="#ray" transform="rotate(90)"/>
+<use href="#ray" transform="rotate(112.5)"/>
+<use href="#ray" transform="rotate(135)"/>
+<use href="#ray" transform="rotate(157.5)"/>
+<use href="#ray" transform="rotate(180)"/>
+<use href="#ray" transform="rotate(202.5)"/>
+<use href="#ray" transform="rotate(225)"/>
+<use href="#ray" transform="rotate(247.5)"/>
+<use href="#ray" transform="rotate(270)"/>
+<use href="#ray" transform="rotate(292.5)"/>
+<use href="#ray" transform="rotate(315)"/>
+<use href="#ray" transform="rotate(337.5)"/>
+<circle r="45" fill="#ffbf4b"/>
+<circle r="40" fill="none" stroke="#ffdc7f" stroke-width="1.7"/>
+<g fill="#593d27"><ellipse cx="-15" cy="-4" rx="3.2" ry="6.5"/><ellipse cx="15" cy="-4" rx="3.2" ry="6.5"/></g>
+<path d="M-10 9C-5 19 5 19 10 9" fill="none" stroke="#593d27" stroke-width="3.5" stroke-linecap="round"/>
+<g fill="#f68b42"><ellipse cx="-25" cy="6" rx="6" ry="4"/><ellipse cx="25" cy="6" rx="6" ry="4"/></g>
+</g>
+<rect width="200" height="278" rx="14" filter="url(#grain)" opacity=".17"/>
+</svg>

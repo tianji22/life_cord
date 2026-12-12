@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f3">
+  <title>拾日 · 今天</title>
+  <link rel="icon" href="assets/sun.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="life.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="wallpaper" aria-hidden="true"></div>
+  <header>
+    <div class="bar wrap">
+      <a class="brand" href="#today"><img src="assets/sun.svg" width="46" height="46" alt="">拾日</a>
+      <nav aria-label="主导航">
+        <a href="#today" data-icon="sun">今日</a>
+        <a href="#pool" data-icon="cards">灵感卡池</a>
+        <a href="#book" data-icon="book">生活图鉴</a>
+      </nav>
+      <div class="tools">
+        <button class="btn green" data-do="new" data-icon="plus">写张卡片</button>
+        <button class="circle" data-do="settings" data-icon="settings" aria-label="外观与数据管理" title="外观与数据管理"></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="main" aria-live="polite"><p class="notice">正在打开拾日…</p></main>
+  <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
