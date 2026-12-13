@@ -38,13 +38,24 @@
 
 ## 开始使用
 
+| 平台 | 下载安装包 | 校验文件 |
+| --- | --- | --- |
+| Windows 10 / 11 | [Windows 绿色版 ZIP](https://github.com/tianji22/life_cord/releases/download/v1.0.0/Shiri-1.0.0-Windows.zip) | [SHA-256](https://github.com/tianji22/life_cord/releases/download/v1.0.0/Shiri-1.0.0-Windows.zip.sha256) |
+| Android 8.0 及以上 | [Android 测试版 APK（调试签名）](https://github.com/tianji22/life_cord/releases/download/v1.0.0/Shiri-1.0.0-Android-debug.apk) | [SHA-256](https://github.com/tianji22/life_cord/releases/download/v1.0.0/Shiri-1.0.0-Android-debug.apk.sha256) |
+
 ### Windows 绿色版
 
-1. 从 [GitHub Releases](https://github.com/tianji22/life_cord/releases) 的版本附件中下载 [Shiri-1.0.0-Windows.zip](https://github.com/tianji22/life_cord/releases/download/v1.0.0/Shiri-1.0.0-Windows.zip)。GitHub 自动生成的 Source code 压缩包只含源码。
+1. 下载上表中的 Windows 绿色版 ZIP。GitHub 自动生成的 Source code 压缩包只含源码。
 2. 完整解压，双击「拾日.exe」。默认浏览器会打开 [拾日](http://127.0.0.1:8765/)。初次使用有八张可编辑的示例卡。
 3. 关闭网页后，程序留在系统托盘。双击小太阳重新打开，右键可打开图片文件夹或退出。
 
 面向 Windows 10 / 11，使用系统的 .NET Framework 4.8 和现代浏览器，无须另装 Node.js。程序未做代码签名。可用版本附件中的 `.sha256` 文件核对下载内容。更多说明见[绿色版使用说明](portable/使用说明.txt)。
+
+### Android 测试版
+
+在手机上打开下载的 APK，按系统提示安装。这个测试版使用调试签名，包含每日抽卡刷新功能。[对应源码](https://github.com/tianji22/life_cord/tree/55008a136a635e75a99d68cadd1460450bbcc465)
+
+记录保存在手机本地。换手机或改装不同签名的正式版时，**先从「设置 → 导出备份」保存 JSON，再卸载测试版**。安装后用「恢复备份」找回记录和照片。
 
 ### 从源码运行
 
