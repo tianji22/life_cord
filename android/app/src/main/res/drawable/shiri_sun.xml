@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- assets/sun.svg centered inside the adaptive icon safe zone. -->
+    <group android:translateX="24" android:translateY="25">
+        <path android:strokeColor="#ee753f" android:strokeWidth="4.3" android:strokeLineCap="round"
+            android:pathData="M30 4v5M16 8l2.8 4.4M6.5 19l4.5 2M44 8l-2.8 4.4M53.5 19l-4.5 2M3 31h5M57 31h-5"/>
+        <path android:fillColor="#ff9149" android:pathData="M13.4 31a16.6 16.6 0 1 0 33.2 0a16.6 16.6 0 1 0 -33.2 0"/>
+        <path android:strokeColor="#593524" android:strokeWidth="2.5" android:strokeLineCap="round"
+            android:pathData="M24 26v3m12-3v3m-10 4q4 4 8 0"/>
+        <path android:fillColor="#28745e" android:pathData="M1 38Q29 34 48 52Q15 62 1 38Z"/>
+        <path android:fillColor="#69965e" android:pathData="M32 40Q44 35 59 36Q56 44 50 49Z"/>
+    </group>
+</vector>

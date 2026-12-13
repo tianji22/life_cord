@@ -17,7 +17,7 @@ button:active,.fileLabel:active{transform:scale(.975)}
 :focus-visible{outline:3px solid #ea9743;outline-offset:3px}
 svg{flex:none;vertical-align:middle}
 .wrap{width:min(1184px,89vw);margin:auto}
-header{border-bottom:1px solid var(--border);background:#fffef9}
+header{border-bottom:1px solid var(--border);background:#fffef9;padding-top:env(safe-area-inset-top)}
 .bar,.brand,nav,nav a,.tools,.btn,.circle,.meta,.sectionHead,.more,.date,.actions,.toolbar,.tabs,.search,.dialogHead,.foot,.fileLabel,h2,.catalog h1{
   display:flex;align-items:center
 }
@@ -285,6 +285,11 @@ form .fileLabel{justify-content:center;padding:14px 0;border:1px dashed #a9beac;
 .deck .customBack{object-fit:cover;border:5px solid #fff8e4;background:#fff8e4}
 .appearanceLink{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--border);background:#f4f6ee;padding:12px;border-radius:15px;margin:0 0 24px}
 .appearanceLink:hover{border-color:var(--pine)}
+.refreshLink,.refreshToggle{display:flex;align-items:center;gap:9px}
+.refreshLink{width:100%;margin:-8px 0 20px;padding:8px 0 15px;border-bottom:1px solid var(--border);font-weight:600}
+.refreshLink span{margin-left:auto;color:var(--pine);font-size:14px;font-weight:500}
+.refreshToggle input{width:19px;height:19px;accent-color:var(--pine)}
+input[type=time]:disabled{opacity:.55}
 .appearanceLink img{width:23%;height:56px;object-fit:cover;object-position:right;border-radius:9px}
 .appearanceLink span{flex:1}
 .appearanceLink small{display:block;color:#536857;font-size:13px}

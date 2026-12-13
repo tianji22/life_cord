@@ -6,8 +6,7 @@ const crypto = require('node:crypto');
 const root = path.resolve(__dirname,'..');
 process.chdir(root);
 const csc = path.join(process.env.SystemRoot, 'Microsoft.NET', 'Framework', 'v4.0.30319', 'csc.exe');
-const resources = ['index.html','style.css','life.js','app.js','assets/sun.svg','assets/card.svg',
-  'assets/line.svg','assets/coast.png','assets/ideas.png','assets/ideas-2.png'];
+const resources = require('../scripts/web-files.cjs');
 const name = '拾日';
 const out = path.join('dist','v1.0.0',name);
 const zip = 'dist/Shiri-1.0.0-Windows.zip';

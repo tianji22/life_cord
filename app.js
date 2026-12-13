@@ -2,6 +2,7 @@
 
 const $ = sel => document.querySelector(sel);
 const main = $('#main'), modal = $('#modal');
+const android = window.Capacitor?.getPlatform() === 'android';
 const paths = {
   sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
   cards:'M6 17l-2 .5L1.5 5l10-2 .6 2M10.5 6l10 1.7-2.2 14-11-2 2.2-13.3Q9.6 6 10.5 6ZM14.5 11l-.5 4m-1.7-2.2 4 .6',
@@ -40,7 +41,7 @@ const customImage = (key,cls='') => `<img data-photo="${key}" class="${cls}" alt
 const defaultTheme = {wall:null,hero:null,back:null,strength:35};
 const btn = (action,text,style='green',symbol='',key='') => `<button type="button" class="btn ${style}" data-do="${action}" data-id="${key}">${symbol ? icon(symbol):''}${text}</button>`;
 const submit = label => `<button class="btn green" type="submit">${label}</button>`;
-let state, page, filter = 'ready', query = '', busy = false, timer, attachments = [], pending;
+let state, page, filter = 'ready', query = '', busy = false, timer, refreshTimer, attachments = [], pending;
 const cardBy = id => state.cards.find(c=>c.id===id);
 const recordBy = id => state.records.find(r=>r.id===id);
 
@@ -62,6 +63,7 @@ function closeDialog() {
   modal.innerHTML = '';
   pending = null;
   attachments = [];
+  scheduleRefresh();
 }
 function dialog(title, body, extra='') {
   document.body.append($('#toast'));
@@ -180,6 +182,7 @@ function results() {
   hydrate($('#results'));
 }
 function render() {
+  scheduleRefresh();
   const theme=state.theme || defaultTheme;
   const wall=$('#wallpaper');
   document.body.classList.toggle('withWall',!!theme.wall);
@@ -228,8 +231,9 @@ function picker(name,title,current) {
   };
   return `<fieldset class="picker ${name}Picker" data-group="${group}" data-field="${name}">
     <legend>${title}</legend>
-    <div class="pickerTools"><span>项目目录 / ${coversFolder?'卡片背景':'系统背景'}</span>
-      <button data-do="refreshImages" type="button">刷新</button>
+    <div class="pickerTools">
+      ${android?'':`<span>项目目录 / ${coversFolder?'卡片背景':'系统背景'}</span>
+      <button data-do="refreshImages" type="button">刷新</button>`}
       <label class="fileLabel">选图片<input type="file" data-image-for="${name}" accept="image/jpeg,image/png,image/webp,image/gif"></label>
     </div>
     <div class="choices library">
@@ -244,6 +248,7 @@ function imageURL(group,filename) {
   return 'library/'+group+'/'+encodeURIComponent(filename);
 }
 async function refreshPickers(manual=false) {
+  if (android) return;
   const groups=new Map();
   const pickers=[...modal.querySelectorAll('.picker')];
   for(const {dataset:{group}} of pickers) {
@@ -299,7 +304,7 @@ async function readChoice(form,name,original,additions) {
 function appearance() {
   const theme=state.theme || defaultTheme;
   dialog('外观设置',`<form data-form="appearance">
-    <p class="hint">把图片放进对应文件夹，或直接从设备选择。保存后会保留副本，随备份一起导出。</p>
+    <p class="hint">${android?'从手机选择图片。':'把图片放进对应文件夹，或直接从设备选择。'}保存后会保留副本，随备份一起导出。</p>
     ${picker('wall','系统背景 · 所有页面',theme.wall)}
     <label class="strength">背景浓度 <input name="strength" type="range" min="0" max="100" value="${theme.strength}"><output id="strengthText">${theme.strength}%</output></label>
     ${picker('hero','今日页横幅',theme.hero)}
@@ -324,11 +329,18 @@ function cardForm(c) {
 }
 function activeDialog() {
   const a = state.active;
+  let hint = '这张卡会为你保留。想到更想做的事时，也可以改做那件事。';
+  if (!a.confirmed && a.refreshAt) {
+    const next = new Date(a.refreshAt);
+    const day = Life.localDay(next) === Life.localDay() ? '今天' : '明天';
+    const time = next.toTimeString().slice(0,5);
+    hint = `还没决定也没关系。这张卡会在${day} ${time} 自动放回卡池。选「就做这件事」可一直保留。`;
+  }
   dialog(a.confirmed?'正在体验':'抽到了这张卡',details(a)+
     (a.original?`<p class="hint">由「${esc(a.original)}」触发的新想法</p>`:'')+
     `<div class="actions">${a.confirmed?btn('finish','完成并记录','green','check'):btn('confirm','就做这件事','green','check')}
     ${a.source==='draw'?btn('swap','我有更想做的事','outline'):a.source==='swap'?'':btn('cancelActivity','取消这次活动','outline')}</div>
-    ${a.source==='draw'?'<p class="hint">这张卡会为你保留。想到更想做的事时，也可以改做那件事。</p>':''}`,'reveal');
+    ${a.source==='draw'?`<p class="hint">${hint}</p>`:''}`,'reveal');
 }
 function choose(swap) {
   const list = Life.ready(state);
@@ -371,12 +383,23 @@ function recordDialog(r) {
     ${r.original?`<p class="hint">当初抽到了「${esc(r.original)}」</p>`:''}</div>
     <div class="foot">${btn('editRecord','编辑记录','plain','edit',r.id)}${btn('deleteRecord','删除记录','plain danger','',r.id)}</div>`);
 }
+function refreshSettings() {
+  const time = Life.refreshTime(state);
+  dialog('抽卡刷新',`<form data-form="refresh">
+    <label class="refreshToggle"><input type="checkbox" name="enabled" ${time?'checked':''}>每天自动放回未确认的卡</label>
+    <label>刷新时间<input type="time" name="refreshTime" required value="${time || '06:00'}" ${time?'':'disabled'}></label>
+    <p class="hint">按设备当地时间刷新。已点「就做这件事」的卡和自己选的活动都会保留，直到你完成记录。</p>
+    <div class="actions">${btn('settings','返回','outline')}${submit('保存设置')}</div>
+  </form>`);
+}
 function settings() {
+  const time = Life.refreshTime(state);
   dialog('设置',`<button class="appearanceLink" data-do="appearance">
     <img src="assets/coast.png" alt=""><span><b>外观设置</b><small>系统背景、今日页横幅和抽卡卡背</small></span>${icon('arrow')}</button>
+    <button class="refreshLink" data-do="refreshSettings">抽卡刷新<span>${time?'每天 '+time:'已关闭'}</span>${icon('arrow',16)}</button>
     <h3>数据管理</h3>
     <p>${state.cards.length} 张卡片 · ${state.records.length} 篇回忆 · ${state.records.reduce((n,r)=>n+r.photos.length,0)} 张照片</p>
-    <p class="hint">内容只保存在当前浏览器中。清理网站数据或更换设备前，请先导出包含照片的备份，妥善保管。</p>
+    <p class="hint">${android?'内容保存在这台手机上。卸载应用、清除数据或换手机前':'内容只保存在当前浏览器中。清理网站数据或更换设备前'}，请先导出包含照片的备份，妥善保管。</p>
     <div class="actions">${btn('export','导出备份','green','download')}
     <label class="btn outline fileLabel">${icon('upload')}恢复备份<input id="import" type="file" accept=".json,application/json"></label></div>
     <button class="aboutLink" data-do="about"><img src="assets/sun.svg" alt="" width="27">关于拾日 <span>v1.0.0</span>${icon('arrow',16)}</button>`);
@@ -402,6 +425,7 @@ async function act(action,id) {
   switch (action) {
     case 'close': return closeDialog();
     case 'settings': return settings();
+    case 'refreshSettings': return refreshSettings();
     case 'about': return about();
     case 'appearance': return appearance();
     case 'refreshImages': return refreshPickers(true);
@@ -422,7 +446,10 @@ async function act(action,id) {
       return goToday();
     case 'active': return activeDialog();
     case 'swap': case 'free': return choose(action==='swap');
-    case 'confirm': return update(s=>{s.active.confirmed=true;},'玩得开心，回来再记下今天吧！');
+    case 'confirm': return update(s=>{
+      s.active.confirmed=true;
+      delete s.active.refreshAt;
+    },'玩得开心，回来再记下今天吧！');
     case 'cancelActivity':
       if(state.active.source==='draw') return;
       if(state.active.source==='swap') return;
@@ -434,9 +461,24 @@ async function act(action,id) {
     case 'eraseRecord': return update(s=>{s.records=s.records.filter(r=>r.id!==id);},'记录已删除',new Map(),recordBy(id).photos);
     case 'removePhoto': attachments = attachments.filter(p=>p.key!==id); return renderAttachments();
     case 'export': {
-      const blob = new Blob([await Life.backup(state)],{type:'application/json'});
+      const json = await Life.backup(state);
+      const name = '拾日备份-'+Life.localDay()+'.json';
+      if (android) {
+        const backup = window.Capacitor.Plugins.ShiriBackup;
+        const {selected} = await backup.create({name});
+        if (!selected) return;
+        // Keep large photo backups out of Android activity state and send bounded messages.
+        for (let start=0; start<json.length;) {
+          let end = Math.min(start + 256 * 1024, json.length);
+          if (/[\uD800-\uDBFF]/.test(json[end-1])) end--;
+          await backup.write({text:json.slice(start,end), last:end===json.length});
+          start = end;
+        }
+        return toast('备份已保存');
+      }
+      const blob = new Blob([json],{type:'application/json'});
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = '拾日备份-'+Life.localDay()+'.json';
+      a.href = URL.createObjectURL(blob); a.download = name;
       a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),30000);
       return;
@@ -453,6 +495,14 @@ async function act(action,id) {
 async function submitForm(form) {
   const mode = form.dataset.form, id = form.dataset.id;
   const f = Object.fromEntries(new FormData(form));
+  if (mode==='refresh') {
+    const time = f.enabled ? f.refreshTime : '';
+    return update(s=>{
+      if (time === Life.refreshTime(s)) return;
+      s.refreshTime = time;
+      Life.scheduleDraw(s);
+    }, time ? '未确认的卡将在每天 '+time+' 放回卡池' : '已关闭抽卡刷新');
+  }
   const title = f.title?.trim();
   if (form.elements.namedItem('title') && !title && !f.choice) return toast('请写下想做的事');
   if (mode==='card') {
@@ -490,7 +540,7 @@ async function guard(task) {
   busy=true;
   try { await task(); }
   catch(e) { handleError(e); }
-  finally { busy=false; }
+  finally { busy=false; scheduleRefresh(); }
 }
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-do]');
@@ -516,6 +566,7 @@ modal.addEventListener('input',e=>{
 });
 modal.addEventListener('change',e=>guard(async ()=>{
   const input=e.target;
+  if (input.name==='enabled') input.form.elements.refreshTime.disabled = !input.checked;
   if(!input.files?.length) return;
   const files=[...input.files];
   input.value='';
@@ -557,10 +608,30 @@ window.addEventListener('hashchange',()=>{
   if (!state) return;
   closeDialog(); query=''; filter='ready';render();window.scrollTo(0,0);
 });
-window.addEventListener('focus',async ()=>{
-  if(!state || busy || modal.open) return;
-  const latest=await Life.load();
-  if(!busy && !modal.open && (latest.revision!==state.revision || page==='today')) {state=latest;render();}
+function scheduleRefresh() {
+  clearTimeout(refreshTimer);
+  const at = state?.active?.refreshAt;
+  if (!at || state.active.source!=='draw' || state.active.confirmed || !Life.refreshTime(state)) return;
+  // Let the user finish editing a form. Closing it rechecks the deadline.
+  if (modal.open && !modal.classList.contains('reveal')) return;
+  refreshTimer = setTimeout(syncJournal, Math.min(86400000, Math.max(0,at-Date.now())));
+}
+async function syncJournal() {
+  if (!state || busy || (modal.open && !modal.classList.contains('reveal'))) return;
+  const previous = state;
+  try {
+    const latest = await Life.load();
+    if (busy || state !== previous || (modal.open && !modal.classList.contains('reveal'))) return;
+    const changed = latest.revision !== state.revision;
+    if (changed && modal.open) closeDialog();
+    state = latest;
+    if (changed || page==='today') render();
+    else scheduleRefresh();
+  } catch (error) { handleError(error); }
+}
+window.addEventListener('focus',syncJournal);
+document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden) syncJournal();
 });
 Life.open().then(data=>{state=data; render();}).catch(err=>{
   console.error(err);

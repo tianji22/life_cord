@@ -27,6 +27,37 @@ const Life = (() => {
     };
   }
   const ready = s => s.cards.filter(c => c.status === 'ready' && c.id !== s.active?.cardId);
+  const refreshTime = s => s.refreshTime ?? '06:00';
+  function scheduleDraw(s, now = new Date()) {
+    const a = s.active;
+    if (a?.source !== 'draw' || a.confirmed) return;
+    const time = refreshTime(s);
+    if (!time) {
+      delete a.refreshAt;
+      return;
+    }
+    const [hour, minute] = time.split(':').map(Number);
+    const next = new Date(now);
+    next.setHours(hour, minute, 0, 0);
+    if (next <= now) {
+      next.setDate(next.getDate() + 1);
+      next.setHours(hour, minute, 0, 0);
+    }
+    a.refreshAt = next.getTime();
+  }
+  function refreshDraw(s, now = new Date()) {
+    const a = s.active;
+    if (a?.source !== 'draw' || a.confirmed || !refreshTime(s)) return false;
+    if (a.refreshAt === undefined) {
+      // Older journals only stored the card's creation date, not when it was drawn.
+      scheduleDraw(s, now);
+    } else if (a.refreshAt <= now.getTime()) {
+      s.active = null;
+    } else {
+      return false;
+    }
+    return true;
+  }
   function begin(s, source, cardId, title) {
     const prior = s.active;
     if (source === 'swap' ? !prior || prior.source !== 'draw' : prior) throw Error('请先完成当前活动');
@@ -40,6 +71,7 @@ const Life = (() => {
       message: c?.message || '', date: c?.date || localDay(), original: prior?.title || '',
       confirmed: source !== 'draw'
     };
+    scheduleDraw(s);
   }
   // A record keeps its own copy of the original idea, even if its card changes later.
   function complete(s, details, status) {
@@ -68,6 +100,9 @@ const Life = (() => {
     const date = v => string(v,10) && /^\d{4}-\d\d-\d\d$/.test(v) &&
       Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0,10) === v;
     check(s && Array.isArray(s.cards) && Array.isArray(s.records));
+    if (s.refreshTime !== undefined) {
+      check(s.refreshTime === '' || (string(s.refreshTime,5) && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.refreshTime)));
+    }
     if (s.theme !== undefined) {
       check(s.theme && ['wall','hero','back'].every(k=>s.theme[k]===null || isCustom(s.theme[k])));
       check(Number.isInteger(s.theme.strength) && s.theme.strength>=0 && s.theme.strength<=100);
@@ -92,6 +127,8 @@ const Life = (() => {
     }
     if (s.active !== null) {
       activity(s.active);
+      const at = s.active.refreshAt;
+      if (at !== undefined) check(Number.isSafeInteger(at) && at > 0 && at <= 8640000000000000);
       check(s.active.cardId === null || s.cards.some(c => c.id === s.active.cardId && c.status === 'ready'));
       check(s.active.source !== 'draw' || s.active.cardId);
     }
@@ -125,10 +162,27 @@ const Life = (() => {
       req.onerror = () => reject(req.error);
     });
   }
-  const load = () => get('journal','state');
+  // Read and return an expired draw in one transaction, even if two windows resume together.
+  function load() {
+    return new Promise((resolve,reject) => {
+      const tx = db.transaction('journal','readwrite');
+      const journal = tx.objectStore('journal');
+      const request = journal.get('state');
+      tx.oncomplete = () => resolve(request.result);
+      tx.onabort = () => reject(tx.error || Error('读取卡池失败'));
+      request.onsuccess = () => {
+        const s = request.result;
+        if (refreshDraw(s)) {
+          s.revision++;
+          journal.put(s,'state');
+        }
+      };
+    });
+  }
   const photo = key => get('photos',key);
   // Compare revisions inside the same transaction that writes the photos and journal.
   async function save(next, additions=new Map(), removals=[], replace=false) {
+    if (replace) refreshDraw(next);
     const expected = validate(next);
     await new Promise((resolve,reject) => {
       const tx = db.transaction(['journal','photos'],'readwrite');
@@ -185,6 +239,6 @@ const Life = (() => {
     }
     return {journal:data.journal, images};
   }
-  return {id,localDay,templates,covers,isCustom,artworkKey,initial,ready,begin,complete,open,load,photo,save,backup,unpack,asDataURL};
+  return {id,localDay,templates,covers,isCustom,artworkKey,initial,ready,refreshTime,scheduleDraw,begin,complete,open,load,photo,save,backup,unpack,asDataURL};
 })();
 if (typeof module !== 'undefined') module.exports = Life;

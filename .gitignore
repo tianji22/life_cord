@@ -47,6 +47,13 @@ secrets*.json
 *.db
 *.db-*
 /*.json
+!/package.json
+!/package-lock.json
+!/capacitor.config.json
+/www/
+*.jks
+*.keystore
+keystore.properties
 /*.png
 /*.jpg
 /*.jpeg
